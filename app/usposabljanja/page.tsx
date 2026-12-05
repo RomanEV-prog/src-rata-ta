@@ -1,4 +1,5 @@
 import PageHero from "@/components/PageHero";
+import CenaIzCenika from "@/components/CenaIzCenika";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -16,14 +17,18 @@ const courses = [
     title: "Usposabljanje za varno ravnanje z orožjem",
     desc: "Dvodnevni tečaj za pridobitev potrdila o varnem ravnanju z orožjem. Pogoj za pridobitev dovoljenja za nošnjo orožja.",
     duration: "2 dni",
-    price: "230 €/osebo",
+    cena: "usposabljanje" as const,
+    prijavnica: `${BP}/prijava-usposabljanje-vro.pdf`,
+    gumb: "Prijavnica na usposabljanje (PDF)",
     highlight: true,
   },
   {
     title: "Preizkus znanja VRO",
     desc: "Pisni in praktični preizkus znanja o varnem ravnanju z orožjem.",
     duration: "2–3 ure",
-    price: "110 €/osebo",
+    cena: "preizkus" as const,
+    prijavnica: `${BP}/prijava-izpit-vro.pdf`,
+    gumb: "Prijavnica na izpit (PDF)",
     highlight: false,
   },
 ];
@@ -56,8 +61,16 @@ export default function UsposabljanjaPage() {
                 <p className="text-sm text-white/60 leading-relaxed flex-1">{c.desc}</p>
                 <div className="mt-5 pt-4 border-t border-white/10 flex justify-between text-sm">
                   <span className="text-white/45">{c.duration}</span>
-                  <span className="font-bold" style={{ color: "#3dba8a" }}>{c.price}</span>
+                  <span className="font-bold" style={{ color: "#3dba8a" }}><CenaIzCenika vrsta={c.cena} /></span>
                 </div>
+                <a
+                  href={c.prijavnica}
+                  download
+                  className="mt-5 inline-block px-5 py-2.5 rounded-lg font-semibold text-white text-sm text-center transition-all hover:brightness-110"
+                  style={{ background: "#4f6bbd" }}
+                >
+                  {c.gumb}
+                </a>
               </div>
             ))}
           </div>
@@ -74,12 +87,6 @@ export default function UsposabljanjaPage() {
               <Link href="/kontakt" className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#7a8cc9" }}>
                 Prijava na usposabljanje
               </Link>
-              <a href={`${BP}/prijava-usposabljanje-vro.pdf`} download className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#131720", border: "1px solid rgba(255,255,255,0.18)" }}>
-                Prijavnica na usposabljanje (PDF)
-              </a>
-              <a href={`${BP}/prijava-izpit-vro.pdf`} download className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#131720", border: "1px solid rgba(255,255,255,0.18)" }}>
-                Prijavnica na izpit (PDF)
-              </a>
             </div>
           </div>
         </div>

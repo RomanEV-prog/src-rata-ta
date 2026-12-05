@@ -16,7 +16,6 @@ const ponudbaLinks = [
 const clanstvoLinks = [
   { label: "O članstvu", href: "/clanstvo" },
   { label: "Prijava na ligo SD Fenix", href: "/clanstvo/sd-fenix" },
-  { label: "Prijavnici: usposabljanje in izpit", href: "/obrazci-zakoni" },
 ];
 
 export default function Navbar() {
@@ -164,7 +163,6 @@ export default function Navbar() {
           <Link href="/trgovina" onClick={() => setMobileOpen(false)}>Trgovina</Link>
           <Link href="/clanstvo" onClick={() => setMobileOpen(false)}>Članstvo</Link>
           <Link href="/clanstvo/sd-fenix" onClick={() => setMobileOpen(false)} className="text-white/60 pl-3">— Prijava na ligo</Link>
-          <Link href="/obrazci-zakoni" onClick={() => setMobileOpen(false)} className="text-white/60 pl-3">— Prijavnici: usposabljanje in izpit</Link>
           <Link href="/kontakt" onClick={() => setMobileOpen(false)}>Kontakt</Link>
           <Link href="/login" onClick={() => setMobileOpen(false)}>Prijava za člane</Link>
         </div>
