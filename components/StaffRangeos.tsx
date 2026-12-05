@@ -129,8 +129,13 @@ export default function StaffRangeos({ section }: { section: 'liga' | 'novicnik'
       const b = await r.json()
       if (!b.ok) { setMsg('Napaka: ' + (b.message ?? 'uvoz ni uspel')); return }
       const d = b.data
-      let m = `✓ Poslanih povabil: ${d.invited}. Preostane: ${d.remaining}. Preskočenih: ${d.skippedExisting}. Brez e-pošte: ${d.noEmail}.`
-      if (d.remaining > 0) m += ' Ponovi jutri za preostale (dnevna omejitev).'
+      const failed = d.failed ?? 0
+      let m = d.invited > 0 ? `✓ Poslanih povabil: ${d.invited}.` : '⚠ Nobeno povabilo ni bilo poslano.'
+      if (d.stopped) m += ` Pošiljanje se je ustavilo: ${d.stopped}`
+      m += ` Preostane za uvoz: ${d.remaining}. Že vpisanih: ${d.skippedExisting}. Brez e-pošte: ${d.noEmail}.`
+      if (failed > 0) m += ` Zavrnjenih naslovov: ${failed}${d.failedEmails?.length ? ` (${d.failedEmails.join(', ')})` : ''}.`
+      if (d.remaining > 0 && !d.stopped) m += ' Ponovi jutri za preostale (dnevna omejitev pošiljanja).'
+      if (d.invited === 0 && !d.stopped && d.remaining === 0 && failed === 0) m += ' Vsi člani z e-pošto so že povabljeni.'
       setMsg(m)
       await fetchNewsletter(token)
     } catch { setMsg('Napaka pri uvozu') } finally { setNlImporting(false) }
