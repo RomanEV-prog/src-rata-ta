@@ -14,22 +14,27 @@ export default function DostopPage() {
 
   useEffect(() => {
     try {
-      // Preverimo query parameter (?key=...) — PWA na iOS ohranja URL parametre
+      // Direktno čitamo iz URL-a — pouzdanije od localStorage na iOS PWA
       const params = new URLSearchParams(window.location.search);
       const keyFromUrl = params.get("key");
+
+      // Ako je ključ u URL-u, koristimo ga direktno (ne čekamo localStorage)
       if (keyFromUrl) {
-        localStorage.setItem("src_dostop_key", keyFromUrl);
+        setHasKey(true);
+        try { localStorage.setItem("src_dostop_key", keyFromUrl); } catch {}
+        return;
       }
 
+      // Fallback na localStorage ako nema ključa u URL-u
       const savedKey = localStorage.getItem("src_dostop_key");
       setHasKey(!!savedKey);
 
       const savedName = localStorage.getItem("src_dostop_name");
       if (savedName) { setName(savedName); setNameSet(true); }
     } catch {
+      // Zadnja opcija: proveravamo samo URL
       const params = new URLSearchParams(window.location.search);
-      const keyFromUrl = params.get("key");
-      setHasKey(!!keyFromUrl);
+      setHasKey(!!params.get("key"));
     }
   }, []);
 
