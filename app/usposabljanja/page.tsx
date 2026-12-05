@@ -1,5 +1,6 @@
 import PageHero from "@/components/PageHero";
 import CenaIzCenika from "@/components/CenaIzCenika";
+import PlakatUsposabljanja from "@/components/PlakatUsposabljanja";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -19,7 +20,8 @@ const courses = [
     duration: "2 dni",
     cena: "usposabljanje" as const,
     prijavnica: `${BP}/prijava-usposabljanje-vro.pdf`,
-    gumb: "Prijavnica na usposabljanje (PDF)",
+    prijava: "/usposabljanja/prijava",
+    gumb: "Prijavi se na usposabljanje",
     highlight: true,
   },
   {
@@ -28,7 +30,8 @@ const courses = [
     duration: "2–3 ure",
     cena: "preizkus" as const,
     prijavnica: `${BP}/prijava-izpit-vro.pdf`,
-    gumb: "Prijavnica na izpit (PDF)",
+    prijava: "/usposabljanja/prijava?vrsta=izpit",
+    gumb: "Prijavi se na izpit",
     highlight: false,
   },
 ];
@@ -47,6 +50,10 @@ export default function UsposabljanjaPage() {
             </p>
           </div>
 
+          <div className="mb-14">
+            <PlakatUsposabljanja />
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
             {courses.map((c) => (
               <div
@@ -63,13 +70,15 @@ export default function UsposabljanjaPage() {
                   <span className="text-white/45">{c.duration}</span>
                   <span className="font-bold" style={{ color: "#3dba8a" }}><CenaIzCenika vrsta={c.cena} /></span>
                 </div>
-                <a
-                  href={c.prijavnica}
-                  download
-                  className="mt-5 inline-block px-5 py-2.5 rounded-lg font-semibold text-white text-sm text-center transition-all hover:brightness-110"
-                  style={{ background: "#4f6bbd" }}
+                <Link
+                  href={c.prijava}
+                  className="mt-5 inline-block px-5 py-2.5 rounded-lg font-bold text-white text-sm text-center transition-all hover:brightness-110"
+                  style={{ background: "#3dba8a" }}
                 >
                   {c.gumb}
+                </Link>
+                <a href={c.prijavnica} download className="mt-3 text-xs text-white/45 hover:text-white/80 underline text-center">
+                  ali prenesi prazno prijavnico (PDF)
                 </a>
               </div>
             ))}
@@ -84,8 +93,8 @@ export default function UsposabljanjaPage() {
               </Link>
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/kontakt" className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#7a8cc9" }}>
-                Prijava na usposabljanje
+              <Link href="/usposabljanja/prijava" className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#7a8cc9" }}>
+                Prijava na usposabljanje ali izpit
               </Link>
             </div>
           </div>

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import AdminUsposabljanja from '@/components/AdminUsposabljanja'
 
 const API = 'https://rangeos-api.adlerhub.eu'
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -38,7 +39,8 @@ export default function AdminPage() {
   const [msg, setMsg] = useState('')
   const [liveTargets, setLiveTargets] = useState(true)
   const [togglingLive, setTogglingLive] = useState(false)
-  const [tab, setTab] = useState<'novice' | 'liga' | 'novicnik'>('novice')
+  const [tab, setTab] = useState<'novice' | 'liga' | 'usposabljanja' | 'novicnik'>('novice')
+  const [vroNove, setVroNove] = useState(0)
   const [ligaRegs, setLigaRegs] = useState<LigaReg[]>([])
   // Novičnik
   const [nlStats, setNlStats] = useState<{ confirmed: number; pending: number; unsubscribed: number; recent: { email: string; status: string; created_at: number }[] } | null>(null)
@@ -321,7 +323,7 @@ export default function AdminPage() {
 
         {/* Zavihki */}
         <div className="flex gap-2 mb-6">
-          {(['novice', 'liga', 'novicnik'] as const).map(t => (
+          {(['novice', 'liga', 'usposabljanja', 'novicnik'] as const).map(t => (
             <button key={t} onClick={() => setTab(t)}
               className="px-5 py-2 rounded-xl text-sm font-semibold transition-colors"
               style={{ background: tab === t ? '#4f6bbd' : '#1a1f2e', color: tab === t ? '#fff' : 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -329,6 +331,8 @@ export default function AdminPage() {
                 ? 'Novice'
                 : t === 'liga'
                 ? `Prijave na ligo${ligaRegs.filter(r => r.status === 'new').length > 0 ? ` (${ligaRegs.filter(r => r.status === 'new').length})` : ''}`
+                : t === 'usposabljanja'
+                ? `Usposabljanje in izpit${vroNove > 0 ? ` (${vroNove})` : ''}`
                 : `Novičnik${nlStats ? ` (${nlStats.confirmed})` : ''}`}
             </button>
           ))}
@@ -462,6 +466,13 @@ export default function AdminPage() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Zavihek: Prijave na usposabljanje in izpit + termin na plakatu */}
+        {token && (
+          <div style={{ display: tab === 'usposabljanja' ? 'block' : 'none' }}>
+            <AdminUsposabljanja token={token} onCount={setVroNove} />
           </div>
         )}
 
