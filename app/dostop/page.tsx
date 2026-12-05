@@ -14,21 +14,22 @@ export default function DostopPage() {
 
   useEffect(() => {
     try {
-      // Ob skeniranju QR kode shranimo ključ v localStorage
-      const hash = window.location.hash.slice(1);
-      if (hash) {
-        localStorage.setItem("src_dostop_key", hash);
-        // Počistimo hash iz URL-ja brez reload-a
-        history.replaceState(null, "", window.location.pathname);
+      // Preverimo query parameter (?key=...) — PWA na iOS ohranja URL parametre
+      const params = new URLSearchParams(window.location.search);
+      const keyFromUrl = params.get("key");
+      if (keyFromUrl) {
+        localStorage.setItem("src_dostop_key", keyFromUrl);
       }
+
       const savedKey = localStorage.getItem("src_dostop_key");
       setHasKey(!!savedKey);
 
       const savedName = localStorage.getItem("src_dostop_name");
       if (savedName) { setName(savedName); setNameSet(true); }
     } catch {
-      const hash = window.location.hash.slice(1);
-      setHasKey(!!hash);
+      const params = new URLSearchParams(window.location.search);
+      const keyFromUrl = params.get("key");
+      setHasKey(!!keyFromUrl);
     }
   }, []);
 
@@ -44,7 +45,10 @@ export default function DostopPage() {
   async function handlePullSpring() {
     let key: string | null = null;
     try { key = localStorage.getItem("src_dostop_key"); } catch { /* nič */ }
-    if (!key) key = window.location.hash.slice(1);
+    if (!key) {
+      const params = new URLSearchParams(window.location.search);
+      key = params.get("key");
+    }
     if (!key) { setDoorStatus("no_key"); return; }
 
     setDoorStatus("loading");

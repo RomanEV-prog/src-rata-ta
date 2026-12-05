@@ -255,7 +255,7 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-black/30 rounded-lg px-3 py-2">
                   <p className="text-white/30 text-xs mb-1">URL za QR kodo:</p>
-                  <p className="text-white/60 text-xs font-mono break-all">{BASE_URL}#{g.key}</p>
+                  <p className="text-white/60 text-xs font-mono break-all">{BASE_URL}?key={g.key}</p>
                 </div>
               </div>
             ))}
