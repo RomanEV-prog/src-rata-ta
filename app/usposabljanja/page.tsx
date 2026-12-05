@@ -16,14 +16,14 @@ const courses = [
     title: "Usposabljanje za varno ravnanje z orožjem",
     desc: "Dvodnevni tečaj za pridobitev potrdila o varnem ravnanju z orožjem. Pogoj za pridobitev dovoljenja za nošnjo orožja.",
     duration: "2 dni",
-    price: "195 €/osebo",
+    price: "230 €/osebo",
     highlight: true,
   },
   {
     title: "Preizkus znanja VRO",
     desc: "Pisni in praktični preizkus znanja o varnem ravnanju z orožjem.",
     duration: "2–3 ure",
-    price: "50 €/osebo",
+    price: "110 €/osebo",
     highlight: false,
   },
 ];

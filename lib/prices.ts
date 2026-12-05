@@ -17,8 +17,8 @@ export const FALLBACK_PRICE_ITEMS: PriceItem[] = [
   { id: -2, section: 'Strelišče', title: 'Najem strelne linije', subtitle: 'Najem ene strelne linije', price: 43, unit: '/uro', sort_order: 20, is_active: true },
   { id: -3, section: 'Strelišče', title: 'Najem strelišča (8 linij)', subtitle: 'Najem vseh osmih strelnih linij', price: 149, unit: '/uro', sort_order: 30, is_active: true },
   { id: -4, section: 'Strelišče', title: 'Najem strelišča (8 linij)', subtitle: 'Najem vseh osmih strelnih linij za 4 ure', price: 447, unit: '/4h', sort_order: 40, is_active: true },
-  { id: -5, section: 'Usposabljanja', title: 'Osnovno usposabljanje', subtitle: 'Usposabljanje za varno ravnanje z orožjem', price: 195, unit: '/osebo', sort_order: 110, is_active: true },
-  { id: -6, section: 'Usposabljanja', title: 'Preizkus znanja', subtitle: 'Pisni in praktični preizkus', price: 50, unit: '/osebo', sort_order: 120, is_active: true },
+  { id: -5, section: 'Usposabljanja', title: 'Osnovno usposabljanje', subtitle: 'Usposabljanje za varno ravnanje z orožjem', price: 230, unit: '/osebo', sort_order: 110, is_active: true },
+  { id: -6, section: 'Usposabljanja', title: 'Preizkus znanja', subtitle: 'Pisni in praktični preizkus', price: 110, unit: '/osebo', sort_order: 120, is_active: true },
   { id: -7, section: 'Usposabljanja', title: 'Individualne inštrukcije', subtitle: 'Ena ura z osebnim inštruktorjem', price: 65, unit: '/uro', sort_order: 130, is_active: true },
 ]
 
