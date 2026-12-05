@@ -5,7 +5,7 @@ const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const metadata: Metadata = {
   title: "Obrazci in zakonodaja",
-  description: "Prijavnica in pravila Zimske lige Fenix, izjava o zasebnosti ter zakonodaja o orožju.",
+  description: "Prijavnica in pravila Zimske lige Fenix, prijavnici na usposabljanje in izpit o ravnanju z orožjem, izjava o zasebnosti ter zakonodaja o orožju.",
 };
 
 const OBRAZCI = [
@@ -20,6 +20,20 @@ const OBRAZCI = [
     naslov: "Pravila Zimske lige Fenix 2026/2027",
     opis: "Pravila tekmovanja, discipline in točkovanje (PDF).",
     href: `${BP}/pravila-zimske-lige-fenix.pdf`,
+    gumb: "Prenesi PDF",
+    zunanja: false,
+  },
+  {
+    naslov: "Prijava k usposabljanju o ravnanju z orožjem",
+    opis: "Prijavnica SD Fenix na usposabljanje o varnem ravnanju z orožjem (PDF). Izpolnjeno in podpisano oddate na strelišču.",
+    href: `${BP}/prijava-usposabljanje-vro.pdf`,
+    gumb: "Prenesi PDF",
+    zunanja: false,
+  },
+  {
+    naslov: "Prijava k preizkusu znanja o ravnanju z orožjem (izpit)",
+    opis: "Prijavnica SD Fenix na izpit, s pogoji za pristop (PDF). Izpolnjeno in podpisano oddate na strelišču.",
+    href: `${BP}/prijava-izpit-vro.pdf`,
     gumb: "Prenesi PDF",
     zunanja: false,
   },

@@ -2,6 +2,8 @@ import PageHero from "@/components/PageHero";
 import Link from "next/link";
 import type { Metadata } from "next";
 
+const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
   title: "Izobraževanja",
   description: "Usposabljanje za varno ravnanje z orožjem in preizkus znanja v Mariboru.",
@@ -72,6 +74,12 @@ export default function UsposabljanjaPage() {
               <Link href="/kontakt" className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#7a8cc9" }}>
                 Prijava na usposabljanje
               </Link>
+              <a href={`${BP}/prijava-usposabljanje-vro.pdf`} download className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#131720", border: "1px solid rgba(255,255,255,0.18)" }}>
+                Prijavnica na usposabljanje (PDF)
+              </a>
+              <a href={`${BP}/prijava-izpit-vro.pdf`} download className="inline-block px-6 py-2.5 rounded-lg font-semibold text-white text-sm transition-all hover:brightness-110" style={{ background: "#131720", border: "1px solid rgba(255,255,255,0.18)" }}>
+                Prijavnica na izpit (PDF)
+              </a>
             </div>
           </div>
         </div>
