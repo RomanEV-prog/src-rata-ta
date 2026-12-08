@@ -44,24 +44,49 @@ export default function StaffRangeos({ section }: { section: 'liga' | 'novicnik'
   const [nlImporting, setNlImporting] = useState(false)
   const [nlKeyInput, setNlKeyInput] = useState('')
   const [nlSavingSettings, setNlSavingSettings] = useState(false)
+  // Ali so nastavitve novičnika res prebrane iz RangeOS. Dokler niso, NE trdimo,
+  // da ključ manjka ali da je naročnikov 0 — to je bilo zavajajoče ob potekli seji.
+  const [nlLoaded, setNlLoaded] = useState(false)
+  const [rangeosErr, setRangeosErr] = useState('')
 
   useEffect(() => { try { const t = sessionStorage.getItem('admin_token'); if (t) setToken(t) } catch {} }, [])
 
+  /** Potekla/neveljavna RangeOS seja → odjava in jasno sporočilo namesto praznih podatkov. */
+  const sessionExpired = useCallback(() => {
+    setToken(null)
+    try { sessionStorage.removeItem('admin_token') } catch {}
+    setLoginErr('RangeOS seja je potekla — poveži se znova.')
+  }, [])
+
   const fetchLiga = useCallback(async (tok: string) => {
-    try { const r = await fetch(`${API}/league-registrations`, { headers: { Authorization: `Bearer ${tok}` } }); const b = await r.json(); if (b.ok) setLigaRegs(b.data) } catch {}
-  }, [])
-  const fetchNewsletter = useCallback(async (tok: string) => {
+    setRangeosErr('')
     try {
-      const [s, cfg, news] = await Promise.all([
-        fetch(`${API}/newsletter/subscribers`, { headers: { Authorization: `Bearer ${tok}` } }).then(r => r.json()),
-        fetch(`${API}/newsletter/settings`, { headers: { Authorization: `Bearer ${tok}` } }).then(r => r.json()),
-        fetch(`${API}/public/news`, { headers: { Authorization: `Bearer ${tok}` } }).then(r => r.json()),
+      const r = await fetch(`${API}/league-registrations`, { headers: { Authorization: `Bearer ${tok}` } })
+      if (r.status === 401) { sessionExpired(); return }
+      const b = await r.json()
+      if (b.ok) setLigaRegs(b.data)
+      else setRangeosErr('RangeOS je vrnil napako: ' + (b.message ?? r.status))
+    } catch { setRangeosErr('RangeOS ni dosegljiv (je recepcijski računalnik vklopljen?) — podatki niso naloženi.') }
+  }, [sessionExpired])
+  const fetchNewsletter = useCallback(async (tok: string) => {
+    setRangeosErr('')
+    try {
+      const [rs, rcfg, rnews] = await Promise.all([
+        fetch(`${API}/newsletter/subscribers`, { headers: { Authorization: `Bearer ${tok}` } }),
+        fetch(`${API}/newsletter/settings`, { headers: { Authorization: `Bearer ${tok}` } }),
+        fetch(`${API}/public/news`, { headers: { Authorization: `Bearer ${tok}` } }),
       ])
+      if (rs.status === 401 || rcfg.status === 401) { setNlLoaded(false); sessionExpired(); return }
+      const [s, cfg, news] = await Promise.all([rs.json(), rcfg.json(), rnews.json()])
       if (s.ok) setNlStats(s.data)
-      if (cfg.ok) setNlSettings(cfg.data)
+      if (cfg.ok) { setNlSettings(cfg.data); setNlLoaded(true) }
+      else { setNlLoaded(false); setRangeosErr('RangeOS je vrnil napako: ' + (cfg.message ?? rcfg.status)) }
       if (news.ok) setRposts(news.data)
-    } catch {}
-  }, [])
+    } catch {
+      setNlLoaded(false)
+      setRangeosErr('RangeOS ni dosegljiv (je recepcijski računalnik vklopljen?) — podatki niso naloženi.')
+    }
+  }, [sessionExpired])
 
   useEffect(() => {
     if (!token) return
@@ -192,6 +217,7 @@ export default function StaffRangeos({ section }: { section: 'liga' | 'novicnik'
       <div className="flex justify-end mb-3">
         <button onClick={disconnect} className="text-xs text-white/40 hover:text-white underline">Prekini RangeOS povezavo</button>
       </div>
+      {rangeosErr && <div className="mb-4 px-4 py-3 rounded-xl text-sm font-medium" style={{ background: '#2a1a1a', color: '#e07a7a' }}>⚠ {rangeosErr}</div>}
       {msg && <div className="mb-4 px-4 py-3 rounded-xl text-sm font-medium" style={{ background: msg.startsWith('Napaka') ? '#2a1a1a' : '#1a2a1a', color: msg.startsWith('Napaka') ? '#e07a7a' : '#3dba8a' }}>{msg}</div>}
 
       {/* ---- LIGA ---- */}
@@ -237,9 +263,9 @@ export default function StaffRangeos({ section }: { section: 'liga' | 'novicnik'
         <div className="space-y-6">
           <div className="grid grid-cols-3 gap-3">
             {[
-              { label: 'Potrjeni', val: nlStats?.confirmed ?? 0, color: '#3dba8a' },
-              { label: 'Čakajo potrditev', val: nlStats?.pending ?? 0, color: '#e67e22' },
-              { label: 'Odjavljeni', val: nlStats?.unsubscribed ?? 0, color: '#7a8cc9' },
+              { label: 'Potrjeni', val: nlStats?.confirmed ?? '–', color: '#3dba8a' },
+              { label: 'Čakajo potrditev', val: nlStats?.pending ?? '–', color: '#e67e22' },
+              { label: 'Odjavljeni', val: nlStats?.unsubscribed ?? '–', color: '#7a8cc9' },
             ].map(s => (
               <div key={s.label} className="p-4 rounded-xl text-center" style={{ background: '#131720', border: '1px solid rgba(255,255,255,0.07)' }}>
                 <div className="text-2xl font-black" style={{ color: s.color }}>{s.val}</div>
@@ -248,7 +274,7 @@ export default function StaffRangeos({ section }: { section: 'liga' | 'novicnik'
             ))}
           </div>
 
-          {!nlSettings.hasKey && <div className="px-4 py-3 rounded-xl text-sm" style={{ background: '#2a1a1a', color: '#e07a7a', border: '1px solid rgba(224,122,122,0.2)' }}>⚠ Resend API ključ ni nastavljen — pošiljanje ne bo delovalo. Nastavite ga spodaj.</div>}
+          {nlLoaded && !nlSettings.hasKey && <div className="px-4 py-3 rounded-xl text-sm" style={{ background: '#2a1a1a', color: '#e07a7a', border: '1px solid rgba(224,122,122,0.2)' }}>⚠ Resend API ključ ni nastavljen — pošiljanje ne bo delovalo. Nastavite ga spodaj.</div>}
 
           <div className="p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4" style={{ background: '#131720', border: '1px solid rgba(255,255,255,0.07)' }}>
             <div className="sm:flex-1">
@@ -316,7 +342,7 @@ export default function StaffRangeos({ section }: { section: 'liga' | 'novicnik'
       {/* ---- NASTAVITVE (samo super admin) ---- */}
       {section === 'nastavitve' && (
         <div className="space-y-6">
-          {!nlSettings.hasKey && <div className="px-4 py-3 rounded-xl text-sm" style={{ background: '#2a1a1a', color: '#e07a7a', border: '1px solid rgba(224,122,122,0.2)' }}>⚠ Resend API ključ ni nastavljen — pošiljanje novičnika ne bo delovalo.</div>}
+          {nlLoaded && !nlSettings.hasKey && <div className="px-4 py-3 rounded-xl text-sm" style={{ background: '#2a1a1a', color: '#e07a7a', border: '1px solid rgba(224,122,122,0.2)' }}>⚠ Resend API ključ ni nastavljen — pošiljanje novičnika ne bo delovalo.</div>}
           <div className="p-6 rounded-2xl" style={{ background: '#131720', border: '1px solid rgba(255,255,255,0.07)' }}>
             <h2 className="text-white font-bold mb-1">Nastavitve pošiljanja novičnika</h2>
             <p className="text-white/35 text-xs mb-5">Pošiljatelj, naslov za odgovore in ključ (Resend) za pošiljanje e-pošte.</p>
